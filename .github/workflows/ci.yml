@@ -1,4 +1,4 @@
-name: Python CI
+name: Python CI/CD Pipeline
 
 on:
   push:
@@ -7,59 +7,69 @@ on:
     branches: [ "main" ]
 
 jobs:
-  test-vector:
+  test-lab1-and-lab2-and-lab3:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+    
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: '3.13'
+        python-version: '3.11'
+        
     - name: Install dependencies
-      run: pip install coverage
-    - name: Run Vector tests
-      working-directory: ./lab1/3D_Vector/tests
       run: |
-        coverage run testVector.py
-        coverage report -m --fail-under=90
+        python -m pip install --upgrade pip
+        pip install coverage
 
-  test-polynomial:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.13'
-    - name: Install dependencies
-      run: pip install coverage
-    - name: Run Polynomial tests
-      working-directory: ./lab1/Polynomial/tests
+    # --- LAB 1 TESTS ---
+    - name: Run Lab 1 - Vector
+      working-directory: ./lab1/3D_Vector
       run: |
-        coverage run testPolynomial.py
-        coverage report -m --fail-under=90
+        python -m coverage run tests/testVector.py
+        python -m coverage report -m --fail-under=90
 
-  # ==========================================
-  # ADDED RELEASE JOB BELOW
-  # ==========================================
+    - name: Run Lab 1 - Polynomial
+      working-directory: ./lab1/Polynomial
+      run: |
+        python -m coverage run tests/testPolynomial.py
+        python -m coverage report -m --fail-under=90
+
+    # --- LAB 2 TESTS ---
+    - name: Run Lab 2 - Pharma
+      working-directory: ./lab2/Pharma_Distribution
+      run: |
+        python -m coverage run --source=src -m unittest discover -s tests -p "test_*.py"
+        python -m coverage report -m --fail-under=90
+
+    # --- LAB 3 TESTS ---
+    - name: Run Lab 3 - Learning
+      working-directory: ./lab3/online_learning
+      run: |
+        python -m coverage run --source=src -m unittest discover -s tests -p "test_*.py"
+        python -m coverage report -m --fail-under=90
+
   release-project:
-    needs: [test-vector, test-polynomial] # Only runs if your tests pass perfectly
+    needs: [test-lab1-and-lab2-and-lab3]
     runs-on: ubuntu-latest
-    # This line ensures it ONLY creates a release when pushed to main (not on PRs)
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' 
     permissions:
-      contents: write # Required to create a release
+      contents: write 
     steps:
       - uses: actions/checkout@v4
       
-      - name: Zip Lab 1 files
-        run: zip -r lab1-release.zip ./lab1
-        
+      - name: Zip all completed Labs
+        run: |
+          mkdir release
+          cp -r lab1 release/
+          cp -r lab2 release/
+          cp -r lab3 release/
+          zip -r all-labs-release.zip ./release
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          # Creates an automatic tag like "lab1-build-15" based on the run number
-          tag_name: "lab1-build-${{ github.run_number }}"
-          name: "Lab 1 Release - Build ${{ github.run_number }}"
+          tag_name: "v1.0-build-${{ github.run_number }}"
+          name: "All Labs Release - Build ${{ github.run_number }}"
           generate_release_notes: true
-          files: lab1-release.zip
+          files: all-labs-release.zip
