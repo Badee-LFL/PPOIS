@@ -1,15 +1,14 @@
-# Lab 2: Pharmaceutical Distribution Company Domain Model
+# Lab 2: Pharmaceutical Distribution Company
 
-This project implements a large-scale Object-Oriented model for a Pharmaceutical Distribution Company. It demonstrates encapsulation, associations, custom exceptions, and domain logic across 50 classes.
+Large-scale OOP model for a Pharmaceutical Distribution Company demonstrating encapsulation, associations, custom exceptions, and domain logic across 51 classes.
 
 ## Architecture Overview
-
-The system is divided into several subsystems:
-- **Core Management**: `Manufacturer`, `Medicine`, `Batch`, `Warehouse`, `ColdStorageZone`
-- **Logistics & Delivery**: `Order`, `OrderLine`, `Shipment`, `Vehicle`, `Route`, `Driver`
-- **Personnel**: `Client`, `Pharmacy`, `Hospital`, `Doctor`, `Pharmacist`, `Employee`, `SalesManager`
-- **Finance & Metrics**: `Invoice`, `Payment`, `Discount`, `PriceList`, `RefundService`
-- **Exceptions**: 13 custom exceptions for error handling.
+- **Core:** `Manufacturer`, `Medicine`, `Batch`, `Warehouse`, `ColdStorageZone`
+- **Logistics:** `Order`, `OrderLine`, `Shipment`, `Vehicle`, `Route`, `Driver`
+- **Personnel:** `Client`, `Pharmacy`, `Hospital`, `Doctor`, `Pharmacist`, `Employee`, `SalesManager`, `LogisticsManager`
+- **Finance:** `Invoice`, `Payment`, `Discount`, `PriceList`, `ReturnRequest`, `RefundService`
+- **Utilities:** `Supplier`, `Contract`, `Recall`, `QualityControl`, `TemperatureLog`, `InventoryAnalyzer`
+- **Exceptions:** 13 custom exceptions.
 
 ## Class Blueprint
 
@@ -94,7 +93,7 @@ The system is divided into several subsystems:
 | User | 2 | 1 | - |
 
 ## Custom Exceptions (13)
-1. `PharmaException` (Base)
+1. `PharmaException`
 2. `InsufficientStockException`
 3. `InvalidMedicineDataException`
 4. `ExpiredBatchException`
@@ -108,5 +107,5 @@ The system is divided into several subsystems:
 12. `PaymentFailedException`
 13. `WarehouseCapacityException`
 
-## Domain Logic Example
-The `Manufacturer` class manages the associations. When an `Order` is processed, the system ensures a `Medicine` and `Client` are available. If they are, it assigns them. If the `Medicine` stock is empty, it throws an `InsufficientStockException`.
+## Domain Logic
+When an `Order` is submitted, the system verifies the `Medicine` stock. If available, the `Client` is assigned and stock is deducted. If stock is insufficient, an `InsufficientStockException` is raised. If the medicine requires a prescription, the `Pharmacist` must validate it before dispensing.
