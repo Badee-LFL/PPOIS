@@ -1,15 +1,50 @@
-# Design of Intelligent Systems Software - Lab Assignments
+# ppoiss_labs
 
-This repository contains the lab assignments for the "Design of Intelligent Systems Software" course. All projects are built in Python, use `unittest` for testing, and are validated by a GitHub Actions CI/CD pipeline.
+Labs for the *Design of Intelligent Systems Software* course.
 
-## Repository Structure
-- `lab1/` — OOP Fundamentals (3D Vector & Polynomial)
-- `lab2/` — Large-Scale OOP Project (Pharmaceutical Distribution)
-- `lab3/` — Large-Scale OOP Project (Online Learning Platform)
+## Structure
 
-## Build & Test
-To run tests and check coverage locally (example for Lab 2):
+- `lab1/3D_Vector/` — Lab 1: 3D Vector (OOP fundamentals)
+- `lab1/Polynomial/` — Lab 1: Single-Variable Polynomial (OOP fundamentals)
+- `lab2/Pharma_Distribution/` — Lab 2: Pharmaceutical Distribution Company (Large-scale OOP)
+- `lab3/Online_Learning/` — Lab 3: Online Learning Platform (Large-scale OOP)
+
+## Lab 1: 3D Vector & Polynomial
+
+Python implementations of a 3D Vector and a single-variable polynomial.
+
+- **Domain models:** `lab1/3D_Vector/src/Vector.py` and `lab1/Polynomial/src/Polynomial.py`
+- **Interactive CLIs:** `lab1/3D_Vector/src/main.py` and `lab1/Polynomial/src/main.py`
+- **Tests:** `lab1/3D_Vector/tests/` and `lab1/Polynomial/tests/` (>90% coverage)
+- **Docs:** generated with `pdoc` (see `docs/` folders in each variant)
+
+## Lab 2: Pharmaceutical Distribution Company
+
+A large-scale OOP system managing the lifecycle of medicine distribution.
+
+- **Domain model:** `lab2/Pharma_Distribution/src/models/` (50 classes, 12 exceptions)
+- **Interactive CLI:** `lab2/Pharma_Distribution/src/main.py`
+- **Tests:** `lab2/Pharma_Distribution/tests/` (>90% coverage)
+- **Architecture:** 1 file per class, utilizing `.coveragerc` for strict coverage testing.
+
+## Lab 3: Online Learning Platform
+
+A large-scale OOP system managing educational content and enrollments.
+
+- **Domain model:** `lab3/Online_Learning/src/models/` (51 classes, 12 exceptions)
+- **Interactive CLI:** `lab3/Online_Learning/src/main.py`
+- **Tests:** `lab3/Online_Learning/tests/` (>90% coverage)
+- **Architecture:** 1 file per class, utilizing `.coveragerc` for strict coverage testing.
+
+## Setup
+To run the project locally, you can set up a virtual environment:
+
 ```bash
-cd lab2/Pharma_Distribution
-python -m coverage run --source=src -m unittest discover -s tests -p "test_*.py"
-python -m coverage report -m
+python -m venv .venv
+
+# On Linux/macOS:
+source .venv/bin/activate
+# On Windows:
+# .venv\Scripts\activate
+
+pip install coverage
