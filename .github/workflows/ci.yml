@@ -7,7 +7,7 @@ on:
     branches: [ "main" ]
 
 jobs:
-  test-lab1-and-lab2:
+  test-lab1-and-lab2-and-lab3:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -39,12 +39,18 @@ jobs:
     - name: Run Lab 2 - Pharma
       working-directory: ./lab2/Pharma_Distribution
       run: |
-        # This uses the .coveragerc file automatically
+        python -m coverage run --source=src -m unittest discover -s tests -p "test_*.py"
+        python -m coverage report -m --fail-under=90
+
+    # --- LAB 3 TESTS ---
+    - name: Run Lab 3 - Learning
+      working-directory: ./lab3/online_learning
+      run: |
         python -m coverage run --source=src -m unittest discover -s tests -p "test_*.py"
         python -m coverage report -m --fail-under=90
 
   release-project:
-    needs: [test-lab1-and-lab2]
+    needs: [test-lab1-and-lab2-and-lab3]
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' 
     permissions:
@@ -57,6 +63,7 @@ jobs:
           mkdir release
           cp -r lab1 release/
           cp -r lab2 release/
+          cp -r lab3 release/
           zip -r all-labs-release.zip ./release
 
       - name: Create GitHub Release
