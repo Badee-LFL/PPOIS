@@ -2,82 +2,14 @@ name: Python CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main", "lab1", "lab2", "lab3" ]
+    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
 jobs:
-<<<<<<< HEAD
-  build-test-and-lint:
-=======
-  test-lab1-and-lab2-and-lab3:
->>>>>>> 8f56fc4fc6c5595cc51e87aca0f7ce776fe9e257
+  test-all-labs:
     runs-on: ubuntu-latest
-    
     steps:
-<<<<<<< HEAD
-    - name: Checkout Code
-      uses: actions/checkout@v4
-
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.13'
-
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install coverage flake8
-
-    # --- CHECKLIST: CODE QUALITY (LINTING) ---
-    - name: Lint with flake8
-      run: |
-        # Stop the build if there are Python syntax errors
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        # Warn on max line length (checklist says ~150 chars)
-        flake8 . --count --exit-zero --max-line-length=150 --statistics
-
-    # --- CHECKLIST: TESTS & COVERAGE (>90%) ---
-    
-    - name: Test Lab 1 - Vector
-      working-directory: ./lab1/3D_Vector
-      run: |
-        echo "[run]" > .coveragerc
-        echo "omit = src/main.py" >> .coveragerc
-        python -m coverage run tests/testVector.py
-        python -m coverage report -m --fail-under=90
-
-    - name: Test Lab 1 - Polynomial
-      working-directory: ./lab1/Polynomial
-      run: |
-        echo "[run]" > .coveragerc
-        echo "omit = src/main.py" >> .coveragerc
-        python -m coverage run tests/testPolynomial.py
-        python -m coverage report -m --fail-under=90
-
-    - name: Test Lab 2 - Pharma
-      working-directory: ./lab2/Pharma_Distribution
-      run: |
-        echo "[run]" > .coveragerc
-        echo "omit = src/main.py" >> .coveragerc
-        python -m coverage run tests/test_domain.py
-        python -m coverage report -m --fail-under=90
-
-    # --- CHECKLIST: RELEASE ARTIFACT ---
-    - name: Build Release Artifact
-      run: |
-        mkdir -p release
-        cp -r lab1/3D_Vector release/
-        cp -r lab1/Polynomial release/
-        cp -r lab2/Pharma_Distribution release/
-        tar -czvf lab_artifacts.tar.gz release/
-
-    - name: Publish to Releases
-      uses: softprops/action-gh-release@v2
-      if: startsWith(github.ref, 'refs/tags/')
-      with:
-        files: lab_artifacts.tar.gz
-=======
     - uses: actions/checkout@v4
     
     - name: Set up Python
@@ -117,8 +49,15 @@ jobs:
         python -m coverage run --source=src -m unittest discover -s tests -p "test_*.py"
         python -m coverage report -m --fail-under=90
 
+    # --- LAB 4 TESTS ---
+    - name: Run Lab 4 - Generic
+      working-directory: ./lab4/Generic_Programming
+      run: |
+        python -m coverage run --source=src -m unittest discover -s tests -p "test_*.py"
+        python -m coverage report -m --fail-under=90
+
   release-project:
-    needs: [test-lab1-and-lab2-and-lab3]
+    needs: [test-all-labs]
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' 
     permissions:
@@ -132,6 +71,7 @@ jobs:
           cp -r lab1 release/
           cp -r lab2 release/
           cp -r lab3 release/
+          cp -r lab4 release/
           zip -r all-labs-release.zip ./release
 
       - name: Create GitHub Release
@@ -141,4 +81,3 @@ jobs:
           name: "All Labs Release - Build ${{ github.run_number }}"
           generate_release_notes: true
           files: all-labs-release.zip
->>>>>>> 8f56fc4fc6c5595cc51e87aca0f7ce776fe9e257
